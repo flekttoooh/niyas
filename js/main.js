@@ -1,12 +1,14 @@
 /* ==========================================================================
-   MUHAMMED NIYAS — CINEMATIC VIDEO EDITOR PORTFOLIO INTERACTIVITY
+   MUHAMMED NIYAS — BURGUNDY & BUTTER PORTFOLIO INTERACTIVITY
    ========================================================================== */
 
 document.addEventListener('DOMContentLoaded', () => {
   initFooterYear();
   initScrollReveal();
-  initProjectFilters();
-  initProjectModal();
+  initSegmentedSkillBars();
+  initCollectionFilters();
+  initWorkModal();
+  initExpertiseAccordion();
   initCopyButtons();
   initContactForm();
   initMobileNavAutoClose();
@@ -38,9 +40,57 @@ function initScrollReveal() {
   revealEls.forEach((el) => observer.observe(el));
 }
 
-function initProjectFilters() {
-  const buttons = document.querySelectorAll('.project-filters .filter-btn');
-  const cards = document.querySelectorAll('.project-col');
+function initSegmentedSkillBars() {
+  const totalTicks = 28;
+  const items = document.querySelectorAll('.skill-meter-item');
+  if (!items.length) return;
+
+  items.forEach((item) => {
+    const bar = item.querySelector('.segmented-bar');
+    if (!bar) return;
+
+    for (let i = 0; i < totalTicks; i += 1) {
+      const tick = document.createElement('span');
+      tick.className = 'seg-tick';
+      bar.appendChild(tick);
+    }
+  });
+
+  const animateBars = () => {
+    items.forEach((item) => {
+      const level = Number(item.dataset.level || 0);
+      const fillCount = Math.round((level / 100) * totalTicks);
+      const ticks = item.querySelectorAll('.seg-tick');
+
+      ticks.forEach((tick, idx) => {
+        if (idx < fillCount) {
+          setTimeout(() => {
+            tick.classList.add('is-filled');
+          }, idx * 18);
+        }
+      });
+    });
+  };
+
+  const skillsContainer = document.getElementById('skillMeters');
+  if (!skillsContainer) return;
+
+  const observer = new IntersectionObserver(
+    (entries, obs) => {
+      if (entries[0].isIntersecting) {
+        animateBars();
+        obs.disconnect();
+      }
+    },
+    { threshold: 0.2 }
+  );
+
+  observer.observe(skillsContainer);
+}
+
+function initCollectionFilters() {
+  const buttons = document.querySelectorAll('.collection-filters .filter-btn');
+  const cards = document.querySelectorAll('.collection-card-col');
   if (!buttons.length || !cards.length) return;
 
   buttons.forEach((btn) => {
@@ -57,8 +107,8 @@ function initProjectFilters() {
   });
 }
 
-function initProjectModal() {
-  const modalEl = document.getElementById('projectModal');
+function initWorkModal() {
+  const modalEl = document.getElementById('workModal');
   if (!modalEl) return;
 
   modalEl.addEventListener('show.bs.modal', (event) => {
@@ -71,20 +121,48 @@ function initProjectModal() {
     const summary = trigger.dataset.summary || '';
     const points = (trigger.dataset.points || '').split('|').filter(Boolean);
 
-    document.getElementById('projectModalTitle').textContent = title;
-    document.getElementById('projectModalCategory').textContent = category;
-    const imgEl = document.getElementById('projectModalImg');
+    document.getElementById('workModalTitle').textContent = title;
+    document.getElementById('workModalCategory').textContent = category;
+    const imgEl = document.getElementById('workModalImg');
     imgEl.src = image;
     imgEl.alt = title;
-    document.getElementById('projectModalSummary').textContent = summary;
+    document.getElementById('workModalSummary').textContent = summary;
 
-    const listEl = document.getElementById('projectModalPoints');
+    const listEl = document.getElementById('workModalPoints');
     listEl.innerHTML = '';
     points.forEach((pt) => {
       const li = document.createElement('li');
-      li.innerHTML = `<i class="bi bi-check2 text-gold"></i> <span></span>`;
-      li.querySelector('span').textContent = pt;
+      li.textContent = pt;
       listEl.appendChild(li);
+    });
+  });
+}
+
+function initExpertiseAccordion() {
+  const items = document.querySelectorAll('#expertiseAccordion .exp-item');
+  if (!items.length) return;
+
+  items.forEach((item) => {
+    const trigger = item.querySelector('.exp-trigger');
+    const icon = item.querySelector('.exp-icon');
+    if (!trigger || !icon) return;
+
+    trigger.addEventListener('click', () => {
+      const wasOpen = item.classList.contains('is-open');
+
+      items.forEach((other) => {
+        other.classList.remove('is-open');
+        const otherBtn = other.querySelector('.exp-trigger');
+        const otherIcon = other.querySelector('.exp-icon');
+        if (otherBtn) otherBtn.setAttribute('aria-expanded', 'false');
+        if (otherIcon) otherIcon.textContent = '+';
+      });
+
+      if (!wasOpen) {
+        item.classList.add('is-open');
+        trigger.setAttribute('aria-expanded', 'true');
+        icon.textContent = '−';
+      }
     });
   });
 }
